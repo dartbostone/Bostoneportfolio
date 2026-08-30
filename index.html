@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moturi Bostone — Flutter Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14171D;
+    --bg-alt: #1B1F27;
+    --surface: #1F2430;
+    --border: #2C3240;
+    --text: #F4F2EC;
+    --text-dim: #9AA0AC;
+    --accent: #FF7A50;
+    --accent-dim: rgba(255,122,80,0.14);
+    --blue-line: #6FA8FF;
+    --green-line: #7EE7B8;
+    --radius: 16px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+  }
+
+  ::selection{ background: rgba(255,122,80,0.3); }
+  a{ color: inherit; text-decoration: none; }
+  .mono{ font-family: 'JetBrains Mono', monospace; }
+  img, svg{ display:block; }
+
+  /* ---------- Navbar ---------- */
+  .navbar{
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(20,23,29,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner{
+    max-width: 1120px; margin: 0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 32px;
+  }
+  .logo{ font-weight: 800; font-size: 17px; letter-spacing: -0.01em; }
+  .logo .dot{ color: var(--accent); }
+
+  .nav-links{ display:flex; gap: 34px; list-style:none; }
+  .nav-links a{ font-size: 14.5px; color: var(--text-dim); font-weight: 500; transition: color .15s ease; position:relative; }
+  .nav-links a:hover{ color: var(--text); }
+  .nav-links a::before{ content:'•'; color: var(--accent); margin-right: 6px; opacity: 0; transition: opacity .15s ease; }
+  .nav-links a:hover::before{ opacity: 1; }
+
+  .nav-toggle{
+    display:none; background:none; border:none; color: var(--text);
+    width: 36px; height: 36px; cursor:pointer; flex-direction:column;
+    align-items:center; justify-content:center; gap: 5px;
+  }
+  .nav-toggle span{ width: 20px; height: 2px; background: var(--text); border-radius: 2px; }
+
+  /* ---------- Hero ---------- */
+  .hero{ max-width: 1120px; margin: 0 auto; padding: 90px 32px 70px; }
+  .hero-inner{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; align-items:center; }
+
+  .greeting{ display:flex; align-items:center; gap: 12px; color: var(--text-dim); font-size: 16px; font-weight: 500; margin-bottom: 18px; }
+  .greeting .dash{ width: 34px; height: 2px; background: var(--accent); display:inline-block; }
+
+  .hero-text h1{ font-size: clamp(38px, 6vw, 58px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin-bottom: 8px; }
+  .hero-text .role{ font-size: clamp(22px, 3.4vw, 30px); font-weight: 700; color: var(--accent); margin-bottom: 22px; }
+
+  .hero-desc{ color: var(--text-dim); font-size: 16px; max-width: 460px; margin-bottom: 34px; }
+
+  .hero-btns{ display:flex; gap: 14px; flex-wrap: wrap; }
+  .btn{
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14.5px;
+    padding: 14px 26px; border-radius: 10px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: transform .15s ease, box-shadow .15s ease; cursor:pointer; border:none;
+  }
+  .btn:hover{ transform: translateY(-2px); }
+  .btn-primary{ background: var(--accent); color: #14171D; box-shadow: 0 12px 30px -10px rgba(255,122,80,0.5); }
+  .btn-ghost{ background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-ghost:hover{ border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- Hero visual: code screen in ring ---------- */
+  .hero-visual{ position: relative; display:flex; align-items:center; justify-content:center; min-height: 340px; }
+
+  .blob-ring{
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    border: 2px dashed var(--accent);
+    opacity: 0.55;
+  }
+  .blob-ring::after{
+    content:'';
+    position:absolute; inset: 22px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+  }
+
+  .code-screen{
+    position: relative;
+    width: 280px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+    transform: translate(24px, 10px) rotate(2deg);
+  }
+  .code-screen-bar{
+    display:flex; gap:6px; padding: 12px 14px;
+    background: var(--bg-alt); border-bottom: 1px solid var(--border);
+  }
+  .code-screen-bar .cdot{ width: 9px; height: 9px; border-radius: 50%; }
+  .cdot.r{ background: #FF5F57; } .cdot.y{ background:#FEBC2E; } .cdot.g{ background:#28C840; }
+
+  .code-screen-body{ padding: 16px 16px 20px; display:flex; flex-direction:column; gap: 9px; }
+  .code-line{ display:flex; align-items:center; gap: 10px; }
+  .code-line .ln{ font-family:'JetBrains Mono', monospace; font-size: 10px; color: #4A5063; width: 12px; flex-shrink:0; }
+  .code-line .bar{ height: 8px; border-radius: 4px; }
+
+  /* ---------- Services strip ---------- */
+  .services{
+    max-width: 1120px; margin: 0 auto; padding: 0 32px 80px;
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  .service-item{
+    display:flex; align-items:center; gap: 14px;
+    background: var(--bg-alt); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .service-item:hover{ border-color: var(--accent); transform: translateY(-2px); }
+  .service-icon{
+    width: 38px; height: 38px; flex-shrink:0; border-radius: 9px;
+    background: var(--accent-dim); color: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .service-icon svg{ width: 19px; height: 19px; }
+  .service-item span{ font-weight: 600; font-size: 14.5px; }
+
+  /* ---------- Section shared ---------- */
+  section{ scroll-margin-top: 90px; }
+  .section-inner{ max-width: 1120px; margin: 0 auto; padding: 70px 32px; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); margin-bottom: 10px; letter-spacing: 0.02em; }
+  h2.section-title{ font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 24px; }
+
+  /* ---------- About ---------- */
+  .about{ background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .about-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items:start; }
+  .about p{ color: var(--text-dim); font-size: 15.5px; max-width: 480px; }
+
+  .stats-row{ display:flex; gap: 30px; flex-wrap: wrap; }
+  .stat{ display:flex; flex-direction:column; gap: 4px; }
+  .stat-num{ font-size: 38px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+  .stat-label{ font-size: 13.5px; color: var(--text-dim); font-weight: 500; }
+
+  /* ---------- Skills ---------- */
+  .skills-grid{ display:flex; flex-wrap:wrap; gap: 10px; }
+  .skill-chip{
+    font-family:'JetBrains Mono', monospace; font-size: 13.5px;
+    padding: 9px 16px; border-radius: 100px;
+    border: 1px solid var(--border); background: var(--bg-alt); color: var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .skill-chip::before{ content:'●'; color: var(--accent); font-size: 8px; }
+
+  /* ---------- Projects ---------- */
+  .projects-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .project-card{
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; display:flex; flex-direction:column; gap: 12px;
+    transition: border-color .15s ease, transform .15s ease;
+    min-width: 0; overflow: hidden;
+  }
+  .project-card:hover{ border-color: var(--accent); transform: translateY(-3px); }
+  .project-card .widget-tag{ font-family:'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+  .project-card h3{ font-size: 18px; font-weight: 700; }
+  .project-card p{ color: var(--text-dim); font-size: 14px; flex-grow:1; }
+  .tech-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tech-pill{ font-family:'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 100px; background: rgba(255,122,80,0.1); color: var(--accent); }
+  .project-link{ font-family:'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-dim); display:flex; align-items:center; gap:6px; margin-top:4px; transition: color .15s ease; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+  .project-link:hover{ color: var(--accent); }
+
+  /* ---------- Contact ---------- */
+  .contact-block{ display:flex; flex-direction:column; gap: 16px; max-width: 520px; }
+  .contact-row{ display:flex; align-items:center; gap: 10px; padding: 8px 8px 8px 18px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 12px; transition: border-color .15s ease; }
+  .contact-row:hover{ border-color: var(--accent); }
+  .contact-link{ display:flex; align-items:center; gap: 14px; flex-grow:1; padding: 8px 0; }
+  .contact-icon{ width: 20px; height: 20px; flex-shrink:0; color: var(--accent); }
+  .contact-label{ font-family:'JetBrains Mono', monospace; font-size: 13px; color: var(--text-dim); width: 80px; flex-shrink:0; }
+  .contact-value{ font-size: 14.5px; font-weight: 500; }
+  .copy-btn{
+    display:flex; align-items:center; justify-content:center;
+    width: 38px; height: 38px; flex-shrink:0;
+    background: transparent; border: 1px solid var(--border); border-radius: 9px;
+    color: var(--text-dim); cursor:pointer; transition: all .15s ease;
+  }
+  .copy-btn svg{ width: 16px; height: 16px; }
+  .copy-btn:hover{ color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied{ color: var(--green-line); border-color: var(--green-line); }
+
+  footer{ text-align:center; padding: 30px; color: var(--text-dim); font-size: 12.5px; font-family:'JetBrains Mono', monospace; border-top: 1px solid var(--border); }
+
+  /* ---------- FAB ---------- */
+  .fab-container{ position: fixed; bottom: 28px; right: 28px; display:flex; flex-direction:column; align-items:flex-end; gap: 12px; z-index: 200; }
+  .fab-menu{ display:flex; flex-direction:column; gap:10px; opacity:0; transform: translateY(10px); pointer-events:none; transition: all .2s ease; }
+  .fab-menu.open{ opacity:1; transform: translateY(0); pointer-events:auto; }
+  .fab-item{
+    display:flex; align-items:center; gap:10px;
+    background: var(--bg-alt); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 100px;
+    font-family:'JetBrains Mono', monospace; font-size: 13px;
+    box-shadow: 0 10px 20px -10px rgba(0,0,0,0.5);
+  }
+  .fab-item:hover{ border-color: var(--accent); color: var(--accent); }
+  .fab-main{
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; border:none;
+    box-shadow: 0 15px 35px -10px rgba(255,122,80,0.55);
+    transition: transform .2s ease;
+  }
+  .fab-main:hover{ transform: scale(1.06); }
+  .fab-main svg{ width: 24px; height: 24px; color:#14171D; transition: transform .25s ease; }
+  .fab-main.open svg{ transform: rotate(45deg); }
+
+  @media (max-width: 860px){
+    .hero-inner{ grid-template-columns: 1fr; }
+    .hero-visual{ order: -1; min-height: 260px; }
+    .about-grid{ grid-template-columns: 1fr; gap: 30px; }
+    .services{ grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px){
+    .nav-links{
+      display:none; position: absolute; top: 100%; left:0; right:0;
+      flex-direction:column; gap:0; background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links.open{ display:flex; }
+    .nav-links a{ padding: 14px 32px; border-top: 1px solid var(--border); width:100%; }
+    .nav-toggle{ display:flex; }
+    .hero{ padding: 60px 20px 50px; }
+    .services{ padding: 0 20px 60px; }
+    .section-inner{ padding: 50px 20px; }
+    .fab-container{ bottom: 18px; right: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo">Moturi Bostone<span class="dot">.</span></div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="home" class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="greeting"><span class="dash"></span> Hello,</p>
+      <h1>I'm Moturi</h1>
+      <p class="role">Flutter Developer</p>
+      <p class="hero-desc">Junior Flutter developer with hands-on experience building cross-platform apps, integrating Firebase, and applying responsive UI/UX — currently seeking an internship to grow into a professional mobile engineer.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn btn-primary">Say hello 👋</a>
+        <a href="#" class="btn btn-ghost" title="Replace this link with your resume/CV">My resume</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="blob-ring"></div>
+      <div class="code-screen">
+        <div class="code-screen-bar">
+          <span class="cdot r"></span><span class="cdot y"></span><span class="cdot g"></span>
+        </div>
+        <div class="code-screen-body">
+          <div class="code-line"><span class="ln">1</span><span class="bar" style="width:38%; background:var(--accent);"></span></div>
+          <div class="code-line"><span class="ln">2</span><span class="bar" style="width:62%; background:var(--blue-line);"></span></div>
+          <div class="code-line"><span class="ln">3</span><span class="bar" style="width:48%; background:var(--text-dim); opacity:.5;"></span></div>
+          <div class="code-line"><span class="ln">4</span><span class="bar" style="width:70%; background:var(--green-line);"></span></div>
+          <div class="code-line"><span class="ln">5</span><span class="bar" style="width:30%; background:var(--blue-line);"></span></div>
+          <div class="code-line"><span class="ln">6</span><span class="bar" style="width:55%; background:var(--accent);"></span></div>
+          <div class="code-line"><span class="ln">7</span><span class="bar" style="width:64%; background:var(--text-dim); opacity:.5;"></span></div>
+          <div class="code-line"><span class="ln">8</span><span class="bar" style="width:42%; background:var(--green-line);"></span></div>
+          <div class="code-line"><span class="ln">9</span><span class="bar" style="width:58%; background:var(--blue-line);"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="services">
+  <div class="service-item">
+    <div class="service-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+    </div>
+    <span>Mobile App Development</span>
+  </div>
+  <div class="service-item">
+    <div class="service-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+    </div>
+    <span>UI/UX Implementation</span>
+  </div>
+  <div class="service-item">
+    <div class="service-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+    </div>
+    <span>Firebase Integration</span>
+  </div>
+</div>
+
+<section id="about" class="about">
+  <div class="section-inner about-grid">
+    <div>
+      <h2 class="section-title">About me</h2>
+      <p>I am a motivated junior Flutter developer with a strong foundation in building cross-platform mobile applications using Flutter and Dart. As a student developer, I have hands-on experience developing simple but functional apps, integrating Firebase for authentication and data management, and applying responsive UI/UX principles. I enjoy solving problems through code, learning modern mobile development practices, and collaborating in team projects. Currently seeking an internship opportunity to sharpen my skills, contribute to real-world projects, and grow into a professional mobile engineer.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Core skills</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <span class="stat-label">Projects built</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">1</span>
+        <span class="stat-label">Internships</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-inner">
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-grid">
+      <span class="skill-chip">Flutter &amp; Dart</span>
+      <span class="skill-chip">Firebase (Auth, Firestore)</span>
+      <span class="skill-chip">BLoC / State Management</span>
+      <span class="skill-chip">Dio &amp; HTTP (API Integration)</span>
+      <span class="skill-chip">Secure Storage</span>
+      <span class="skill-chip">UI/UX (Material &amp; Cupertino)</span>
+      <span class="skill-chip">Git &amp; GitHub</span>
+      <span class="skill-chip">Agile &amp; Teamwork</span>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-inner">
+    <h2 class="section-title">Experience</h2>
+    <div class="project-card" style="max-width: 620px;">
+      <span class="widget-tag">4 months</span>
+      <h3>Mobile Development — Flutter Internship</h3>
+      <p style="margin-bottom: 4px; color: var(--text); font-weight: 600;">St Louis University</p>
+      <p>Collaborated with a team of 6 to design and develop a mobile app prototype using Flutter. Integrated Firebase for user authentication and data management, and delivered a functional prototype within 72 hours — sharpening teamwork, adaptability, and rapid-prototyping skills.</p>
+      <div class="tech-row">
+        <span class="tech-pill">Flutter</span>
+        <span class="tech-pill">Firebase</span>
+        <span class="tech-pill">Team collaboration</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-inner">
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <span class="widget-tag">StatefulWidget · BLoC</span>
+        <h3>Fintech Mobile Application Framework</h3>
+        <p>A cross-platform Flutter app for secure financial management — real-time transaction tracking, code obfuscation and flutter_secure_storage for data protection, Dio/HTTP interceptors for token management, and BLoC for high-performance state sync.</p>
+        <div class="tech-row">
+          <span class="tech-pill">Flutter</span>
+          <span class="tech-pill">BLoC</span>
+          <span class="tech-pill">Dio / HTTP</span>
+          <span class="tech-pill">Secure Storage</span>
+        </div>
+        <span class="project-link" style="opacity:.6;">Repo not yet public</span>
+      </div>
+
+      <div class="project-card">
+        <span class="widget-tag">StatefulWidget</span>
+        <h3>Personal Companion App</h3>
+        <p>A personal finance companion app for real-time expense tracking, with gamified financial challenges to encourage better money habits.</p>
+        <div class="tech-row">
+          <span class="tech-pill">Flutter</span>
+          <span class="tech-pill">Dart</span>
+        </div>
+        <a href="https://github.com/dartbostone/personal_companion_app" target="_blank" rel="noopener" class="project-link">github.com/dartbostone/personal_companion_app →</a>
+      </div>
+
+      <div class="project-card">
+        <span class="widget-tag">StatelessWidget</span>
+        <h3>Personal Portfolio App</h3>
+        <p>This portfolio, built as a native Flutter app with responsive Material Design UI, smooth navigation, and integrated GitHub links for recruiters and collaborators.</p>
+        <div class="tech-row">
+          <span class="tech-pill">Flutter</span>
+          <span class="tech-pill">Material Design</span>
+          <span class="tech-pill">Responsive</span>
+        </div>
+        <span class="project-link" style="opacity:.6;">Repo not yet public</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-inner">
+    <h2 class="section-title">Contact me</h2>
+
+    <div class="contact-block">
+      <div class="contact-row" id="emailRow">
+        <a class="contact-link" href="mailto:moturibostone@gmail.com">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+          <span class="contact-label">email</span>
+          <span class="contact-value">moturibostone@gmail.com</span>
+        </a>
+        <button class="copy-btn" id="copyEmailBtn" title="Copy email address" aria-label="Copy email address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+      <a class="contact-row" href="https://github.com/dartbostone" target="_blank" rel="noopener">
+        <div class="contact-link">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.74.5 12.02c0 5.02 3.29 9.28 7.86 10.79.57.1.78-.25.78-.55v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.6.24 2.77.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.68.42.36.78 1.07.78 2.17v3.22c0 .3.2.66.79.55A10.53 10.53 0 0 0 23.5 12c0-6.27-5.23-11.5-11.5-11.5z"/></svg>
+          <span class="contact-label">github</span>
+          <span class="contact-value">github.com/dartbostone</span>
+        </div>
+      </a>
+      <a class="contact-row" href="https://www.linkedin.com/in/moturi-bostone/" target="_blank" rel="noopener">
+        <div class="contact-link">
+          <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+          <span class="contact-label">linkedin</span>
+          <span class="contact-value">linkedin.com/in/moturi-bostone</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>© Moturi Bostone. All rights reserved.</footer>
+
+<div class="fab-container">
+  <div class="fab-menu" id="fabMenu">
+    <a class="fab-item" href="mailto:moturibostone@gmail.com">✉ Email</a>
+    <a class="fab-item" href="https://github.com/dartbostone" target="_blank" rel="noopener">⌥ GitHub</a>
+    <a class="fab-item" href="https://www.linkedin.com/in/moturi-bostone/" target="_blank" rel="noopener">in LinkedIn</a>
+  </div>
+  <button class="fab-main" id="fabMain" aria-label="Contact options">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // FAB toggle
+  const fabMain = document.getElementById('fabMain');
+  const fabMenu = document.getElementById('fabMenu');
+  fabMain.addEventListener('click', () => {
+    fabMenu.classList.toggle('open');
+    fabMain.classList.toggle('open');
+  });
+
+  // Copy email to clipboard
+  const copyBtn = document.getElementById('copyEmailBtn');
+  copyBtn.addEventListener('click', () => {
+    const email = 'moturibostone@gmail.com';
+    const done = () => {
+      copyBtn.classList.add('copied');
+      copyBtn.setAttribute('title', 'Copied!');
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtn.setAttribute('title', 'Copy email address');
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(done).catch(() => fallbackCopy(email, done));
+    } else {
+      fallbackCopy(email, done);
+    }
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+</script>
+
+</body>
+</html>
